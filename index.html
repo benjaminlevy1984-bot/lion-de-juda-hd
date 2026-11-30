@@ -3188,19 +3188,19 @@ addEventListener('pointerdown',e=>{if(S!=='lvsel'||e.target!==c)return;const [px
 
 </script>
 <script>
-/* ===== HD 2.0 (apercu 30) : les jambes des heros bougent quand ils avancent en position de tir ===== */
+/* ===== HD 2.0 (apercu 31) : marche naturelle en position de tir, les jambes se croisent (gauche devant, puis droite...) ===== */
 (function(){
-const LG={0:13.8,1:14.7,2:18.8,3:14.7},HIP=.47;let cur=null;
+const LG={0:[13.8,2.5,24.8],1:[14.7,2.2,25.3],2:[18.8,3.2,28.3],3:[14.7,2.4,25.0]},HIP=.47,AM=.30,HW=4.2;let cur=null;
 const _a2d=a2draw;a2draw=function(k,a,b,dir,s,wh){const m=/^hero(\d)_aim$/.exec(k);
- if(!cur||!m||wh)return _a2d.apply(this,arguments);const A=a2(k);if(!A)return false;const i=+m[1],cx=LG[i]||A.w*.35,hy=A.h*HIP,ph=cur.ph,th=Math.sin(ph)*.21;
+ if(!cur||!m||wh)return _a2d.apply(this,arguments);const A=a2(k);if(!A)return false;const i=+m[1],[cx,fb,ff]=LG[i]||[A.w*.35,A.w*.06,A.w*.56],hy=A.h*HIP,L=A.h-hy,ph=cur.ph;
  x.save();x.imageSmoothingEnabled=true;x.translate(a,b);x.scale(dir*s,s);x.translate(-A.ax,-A.h);
- const leg=(l,r,ang,lift)=>{const px=(l+r)/2;x.save();x.translate(px,hy);x.rotate(ang);x.scale(1,lift);x.translate(-px,-hy);x.beginPath();x.rect(l,hy-4,r-l,A.h-hy+6);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore()};
- const fb=Math.max(0,Math.sin(ph)),ff=Math.max(0,-Math.sin(ph));
- leg(-4,cx,-th,1-.05*ff);leg(cx,A.w+4,th,1-.05*fb);
- x.save();x.beginPath();x.rect(-4,-4,A.w+8,hy+1.5);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore();
+ const leg=(l,r,pv,foot,sg)=>{const base=Math.atan2(foot-pv,L),Lr=L/Math.cos(base),phi=sg*AM*Math.sin(ph),vel=sg*Math.cos(ph),sw=Math.max(0,vel),ground=A.h-(hy+Lr*Math.cos(phi)),kn=1-.12*sw;
+  x.save();x.translate(0,ground);x.translate(pv,hy);x.rotate(base-phi);x.scale(1,kn);x.translate(-pv,-hy);x.beginPath();x.rect(l,hy-1,r-l,L+8);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore()};
+ leg(-6,cx,cx-HW,fb,1);leg(cx,A.w+6,cx+HW,ff,-1);
+ x.save();x.beginPath();x.rect(-6,-6,A.w+12,hy+9);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore();
  x.restore();return true};
-const _h21=hero;hero=function(h,a,b,dir,fr,hurt,sc=1,air=0,cr=0){if(S!=='play'||!fr||air||hurt)return _h21.apply(this,arguments);
- cur={ph:tick/5};try{return _h21.apply(this,arguments)}finally{cur=null}};
+const _h22=hero;hero=function(h,a,b,dir,fr,hurt,sc=1,air=0,cr=0){if(S!=='play'||!fr||air||hurt)return _h22.apply(this,arguments);
+ cur={ph:tick/5};try{return _h22.apply(this,arguments)}finally{cur=null}};
 })();
 </script>
 </body></html>
