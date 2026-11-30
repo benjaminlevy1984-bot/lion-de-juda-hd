@@ -2212,7 +2212,7 @@ drawEnd=function(w){
  }
  return _dE54(w)};
 let LAND=false;function updLand(){try{LAND=matchMedia('(hover:none) and (orientation:landscape)').matches}catch(e){LAND=false}}updLand();
-let _lt=0;function loop(ts){if(ts&&ts-_lt<14){requestAnimationFrame(loop);return}_lt=ts||0;tick++;pollPad();const th=(!LAND)?384:270;OYc=LAND?0:57;/* V87 : en paysage le jeu prend tout l'ecran */if(fitDirty||c.height!==th*RKv||c.width!==480*RKv){fitC(th);fitDirty=0}const KX=RKv;noSmooth();x.setTransform(KX,0,0,KX,0,0);x.clearRect(0,0,W,th);if(OYc){x.fillStyle='#000';x.fillRect(0,0,W,th);x.setTransform(KX,0,0,KX,0,OYc*KX)}
+let _lt=0;function loop(ts){if(ts&&ts-_lt<14){requestAnimationFrame(loop);return}_lt=ts||0;tick++;pollPad();if(tick%8===0){const _w=LAND;try{updLand()}catch(e){}if(LAND!==_w)fitDirty=1}const th=(!LAND)?384:270;OYc=LAND?0:57;/* V87 : en paysage le jeu prend tout l'ecran */if(fitDirty||c.height!==th*RKv||c.width!==480*RKv){fitC(th);fitDirty=0}const KX=RKv;noSmooth();x.setTransform(KX,0,0,KX,0,0);x.clearRect(0,0,W,th);if(OYc){x.fillStyle='#000';x.fillRect(0,0,W,th);x.setTransform(KX,0,0,KX,0,OYc*KX)}
 if(S==='title'){drawTitle();v2Badge();langPick()}else if(S==='opt'){drawOpt()}else if(S==='lvsel')drawLvSel();else if(S==='select')drawSelect();else if(S==='rec')drawRec();
 else if(S==='play'){update();drawPlay();post()}
 else if(S==='pause'){(pS==='fly'?flyDraw():drawPlay());R(0,0,W,H,'rgba(0,0,40,.6)');T('PAUSE',240,120,'#fc2',28,'center');T('Échap : reprendre · M : son',240,150,'#fff',12,'center');if(P.Escape)S=pS}
