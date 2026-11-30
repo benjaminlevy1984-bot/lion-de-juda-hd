@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;background:#2b1f5c;-webkit-user-select:none;user-
 .pill{background:rgba(15,20,45,.45)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)!important;color:#fff!important;border-radius:16px!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media (hover:none) and (orientation:landscape){#l,#r,#m{opacity:.8!important}}
 </style>
-<style>/* apercu 26 : portrait iPhone - image descendue sous la zone floue d'iOS, plus de bande noire */@media (hover:none) and (orientation:portrait){#app{padding-top:calc(env(safe-area-inset-top) + 46px)!important}#c{border-radius:12px!important}}</style></head><body>
+</head><body>
 <div id="app">
 <canvas id="c" width="960" height="540"></canvas>
 <div id="l"><div id="dpad"><i style="left:61px;top:6px">▲</i><i style="left:61px;bottom:6px">▼</i><i style="left:8px;top:58px">◀</i><i style="right:8px;top:58px">▶</i></div></div>
@@ -2212,7 +2212,7 @@ drawEnd=function(w){
  }
  return _dE54(w)};
 let LAND=false;function updLand(){try{LAND=matchMedia('(hover:none) and (orientation:landscape)').matches}catch(e){LAND=false}}updLand();
-let _lt=0;function loop(ts){if(ts&&ts-_lt<14){requestAnimationFrame(loop);return}_lt=ts||0;tick++;pollPad();const th=270;OYc=0;/* V87 : en paysage le jeu prend tout l'ecran */if(fitDirty||c.height!==th*RKv||c.width!==480*RKv){fitC(th);fitDirty=0}const KX=RKv;noSmooth();x.setTransform(KX,0,0,KX,0,0);x.clearRect(0,0,W,th);if(OYc){x.fillStyle='#000';x.fillRect(0,0,W,th);x.setTransform(KX,0,0,KX,0,OYc*KX)}
+let _lt=0;function loop(ts){if(ts&&ts-_lt<14){requestAnimationFrame(loop);return}_lt=ts||0;tick++;pollPad();const th=(!LAND)?384:270;OYc=LAND?0:57;/* V87 : en paysage le jeu prend tout l'ecran */if(fitDirty||c.height!==th*RKv||c.width!==480*RKv){fitC(th);fitDirty=0}const KX=RKv;noSmooth();x.setTransform(KX,0,0,KX,0,0);x.clearRect(0,0,W,th);if(OYc){x.fillStyle='#000';x.fillRect(0,0,W,th);x.setTransform(KX,0,0,KX,0,OYc*KX)}
 if(S==='title'){drawTitle();v2Badge();langPick()}else if(S==='opt'){drawOpt()}else if(S==='lvsel')drawLvSel();else if(S==='select')drawSelect();else if(S==='rec')drawRec();
 else if(S==='play'){update();drawPlay();post()}
 else if(S==='pause'){(pS==='fly'?flyDraw():drawPlay());R(0,0,W,H,'rgba(0,0,40,.6)');T('PAUSE',240,120,'#fc2',28,'center');T('Échap : reprendre · M : son',240,150,'#fff',12,'center');if(P.Escape)S=pS}
