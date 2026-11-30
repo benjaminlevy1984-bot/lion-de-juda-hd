@@ -1,5 +1,5 @@
 // Lion de Juda HD (iPhone) - hors connexion une fois installe ; la page est toujours prise en ligne en priorite pour recevoir les mises a jour
-const V='lion-hd-a32';const F=['./','index.html','manifest.webmanifest','hd2-icon-180.png','hd2-icon-192.png','hd2-icon-512.png'];
+const V='lion-hd-a33';const F=['./','index.html','manifest.webmanifest','hd2-icon-180.png','hd2-icon-192.png','hd2-icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('lion-hd-')&&n!==V).map(n=>caches.delete(n)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const r=e.request,nav=r.mode==='navigate'||/\/(index\.html)?$/.test(new URL(r.url).pathname);

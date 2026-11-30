@@ -3190,17 +3190,23 @@ addEventListener('pointerdown',e=>{if(S!=='lvsel'||e.target!==c)return;const [px
 <script>
 /* ===== HD 2.0 (apercu 31) : marche naturelle en position de tir, les jambes se croisent (gauche devant, puis droite...) ===== */
 (function(){
-const LG={0:[13.8,2.5,24.8],1:[14.7,2.2,25.3],2:[18.8,3.2,28.3],3:[14.7,2.4,25.0]},HIP=.47,AM=.30,HW=4.2;let cur=null;
+const LG={0:[13.8,2.5,24.8],1:[14.7,2.2,25.3],2:[18.8,3.2,28.3],3:[14.7,2.4,25.0]},HIP=.47,AM=.40,HW=4.2;let cur=null;
 const _a2d=a2draw;a2draw=function(k,a,b,dir,s,wh){const m=/^hero(\d)_aim$/.exec(k);
- if(!cur||!m||wh)return _a2d.apply(this,arguments);const A=a2(k);if(!A)return false;const i=+m[1],[cx,fb,ff]=LG[i]||[A.w*.35,A.w*.06,A.w*.56],hy=A.h*HIP,L=A.h-hy,ph=cur.ph;
+ if(!cur||!m||wh)return _a2d.apply(this,arguments);const A=a2(k);if(!A)return false;const i=+m[1],[cx,fb,ff]=LG[i]||[A.w*.35,A.w*.06,A.w*.56],hy=A.h*HIP,L=A.h-hy,ph=cur.ph,am=cur.am;
  x.save();x.imageSmoothingEnabled=true;x.translate(a,b);x.scale(dir*s,s);x.translate(-A.ax,-A.h);
- const leg=(l,r,pv,foot,sg)=>{const base=Math.atan2(foot-pv,L),Lr=L/Math.cos(base),phi=sg*AM*Math.sin(ph),vel=sg*Math.cos(ph),sw=Math.max(0,vel),ground=A.h-(hy+Lr*Math.cos(phi)),kn=1-.12*sw;
+ const leg=(l,r,pv,foot,sg)=>{const base=Math.atan2(foot-pv,L),Lr=L/Math.cos(base),phi=am*sg*AM*Math.sin(ph)+(1-am)*base,vel=sg*Math.cos(ph),sw=Math.max(0,vel)*am,ground=A.h-(hy+Lr*Math.cos(phi)),kn=1-.12*sw;
   x.save();x.translate(0,ground);x.translate(pv,hy);x.rotate(base-phi);x.scale(1,kn);x.translate(-pv,-hy);x.beginPath();x.rect(l,hy-1,r-l,L+8);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore()};
  leg(-6,cx,cx-HW,fb,1);leg(cx,A.w+6,cx+HW,ff,-1);
  x.save();x.beginPath();x.rect(-6,-6,A.w+12,hy+9);x.clip();x.drawImage(A.im,0,0,A.w,A.h);x.restore();
  x.restore();return true};
-const _h22=hero;hero=function(h,a,b,dir,fr,hurt,sc=1,air=0,cr=0){if(S!=='play'||!fr||air||hurt)return _h22.apply(this,arguments);
- cur={ph:tick/5};try{return _h22.apply(this,arguments)}finally{cur=null}};
+/* la cadence suit la distance parcourue (plus de pieds qui glissent), demarrage et arret en douceur */
+const ST={},CYC=66;
+const _h22=hero;hero=function(h,a,b,dir,fr,hurt,sc=1,air=0,cr=0){const i=HEROES.indexOf(h);if(S!=='play'||i<0||air||hurt)return _h22.apply(this,arguments);
+ let q=null;try{for(const p2 of PLY)if(Math.abs(p2.x-cam-a)<1.5&&Math.abs(p2.y-b)<1.5)q=p2}catch(e){}const key=q?PLY.indexOf(q):'h'+i;
+ const st=ST[key]||(ST[key]={ph:0,am:0,wx:a+cam,wy:b,t:tick});const wx=a+cam;
+ if(st.t!==tick){const d=Math.hypot(wx-st.wx,(b-st.wy)*1.4);if(d<40)st.ph+=d*2*Math.PI/CYC;st.am+=((fr&&d>.2?1:0)-st.am)*.22;st.wx=wx;st.wy=b;st.t=tick}
+ if(st.am<.03){if(!fr)return _h22.apply(this,arguments)}
+ cur={ph:st.ph,am:Math.max(st.am,.03)};try{return _h22.apply(this,arguments)}finally{cur=null}};
 })();
 </script>
 <script>
