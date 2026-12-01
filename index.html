@@ -3345,4 +3345,10 @@ const _dl=drawLvSel;drawLvSel=function(){const r=_dl.apply(this,arguments);if(S!
  return r};
 })();
 </script>
+<script>
+/* ===== HD 2.0 (apercu 42) : Bar se deplace moins vite (3,5 -> 3,0), elle reste la plus rapide des quatre ===== */
+try{HEROES[3].sp=3.0}catch(e){}
+/* numero de version discret sous le badge HD 2.0 pour verifier que l'iPhone a bien la derniere version */
+(function(){const _d=drawTitle;drawTitle=function(){const r=_d.apply(this,arguments);if(S==='title'){x.save();x.font='600 6px Helvetica,Arial,sans-serif';x.textAlign='right';x.direction='ltr';x.fillStyle='rgba(255,255,255,.7)';x.fillText('v42',466,30);x.restore()}return r}})();
+</script>
 </body></html>
