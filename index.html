@@ -3276,4 +3276,22 @@ let last=0;const _sh=sfx.shoot;sfx.shoot=function(){if(S==='play'&&(LV===4||LV==
   pl(k,LV===4?.8:.85,LV===4?.94+Math.random()*.12:.9+Math.random()*.12);return}}return _sh.apply(this,arguments)};
 })();
 </script>
+<script>
+/* ===== HD 2.0 (apercu 37) : joystick virtuel a la place de la croix directionnelle ===== */
+(function(){const old=document.getElementById('dpad');if(!old)return;
+const dp=old.cloneNode(false);dp.id='dpad';dp.classList.add('joy');old.parentNode.replaceChild(dp,old);
+const st=document.createElement('style');st.textContent='#dpad.joy:before,#dpad.joy:after{display:none!important}#dpad.joy{border-radius:50%!important;background:radial-gradient(circle,rgba(255,255,255,.04) 0,rgba(255,255,255,.10) 70%,rgba(255,255,255,.16) 100%)!important;box-shadow:0 0 0 2px rgba(255,255,255,.38),inset 0 0 22px rgba(0,0,0,.25)!important}#dpad.joy .kn{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.75),rgba(200,210,255,.35) 45%,rgba(90,100,170,.55) 100%);box-shadow:0 4px 12px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.55);pointer-events:none;transition:transform .08s ease-out}#dpad.joy.on .kn{transition:none}#dpad.joy b{position:absolute;color:rgba(255,255,255,.55);font:700 11px system-ui;pointer-events:none}';document.head.appendChild(st);
+[['▲','left:50%;top:5px;transform:translateX(-50%)'],['▼','left:50%;bottom:5px;transform:translateX(-50%)'],['◀','left:6px;top:50%;transform:translateY(-50%)'],['▶','right:6px;top:50%;transform:translateY(-50%)']].forEach(([t,cs])=>{const b=document.createElement('b');b.textContent=t;b.style.cssText=cs;dp.appendChild(b)});
+const kn=document.createElement('div');kn.className='kn';dp.appendChild(kn);
+const cur={},set=(k,v)=>{if(!!cur[k]!==v){cur[k]=v;v?kd(k):ku(k)}};let pid=null;
+function upd(e){const r=dp.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const d=Math.hypot(dx,dy),mx=R*.62;
+ const k=d>mx?mx/d:1;kn.style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)';
+ if(d<R*.22){rel(true);return}const a=Math.atan2(dy,dx)*180/Math.PI;/* 8 directions, 45 degres chacune */
+ set('ArrowRight',a>-67.5&&a<67.5);set('ArrowLeft',a>112.5||a<-112.5);set('ArrowDown',a>22.5&&a<157.5);set('ArrowUp',a<-22.5&&a>-157.5)}
+function rel(keepKnob){['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach(k=>set(k,false));if(keepKnob!==true){kn.style.transform='translate(0,0)';dp.classList.remove('on');pid=null}}
+dp.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;dp.classList.add('on');try{dp.setPointerCapture(e.pointerId)}catch(_){}upd(e)});
+dp.addEventListener('pointermove',e=>{if(pid===e.pointerId)upd(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>dp.addEventListener(n,e=>{if(pid===null||e.pointerId===pid)rel()}));
+})();
+</script>
 </body></html>
