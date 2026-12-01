@@ -3257,4 +3257,23 @@ const _st=start;start=function(){solo();return _st.apply(this,arguments)};
 function pos(e){const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*480,(e.clientY-r.top)/r.height*(c.height/(c.width/480))-OYc]}
 addEventListener('pointerdown',e=>{if(!off()||S!=='select'||e.target!==c)return;const [px,py]=pos(e);if(py>=238&&px>=130&&px<=350)e.stopImmediatePropagation()},true);
 })();</script>
+<script>
+/* ===== HD 2.0 (apercu 36) : bruit de tir propre au niveau avion (canon d'avion de chasse) et au niveau bateau (canon de pont) ===== */
+(function(){
+function mk(dur,fn){const sr=ac.sampleRate,n=Math.floor(sr*dur),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0);fn(d,sr,n);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(let i=0;i<n;i++)d[i]*=.92/m;return b}
+function jet(d,sr,n){let lp=0,lp2=0,ph=0;for(let i=0;i<n;i++){const t=i/sr,w=Math.random()*2-1;lp+=(w-lp)*.32;lp2+=(lp-lp2)*.5;
+  const am=.35+.65*Math.pow(Math.max(0,Math.sin(2*Math.PI*92*t)),2),env=Math.min(1,t/.002)*Math.exp(-t/.055);ph+=2*Math.PI*(62-80*t)/sr;
+  d[i]=Math.tanh(2.2*(lp2*1.6*am*env+Math.sin(ph)*Math.exp(-t/.035)*.9))}}
+function nav(d,sr,n){let lp=0,lp2=0,hp=0,pw=0,ph=0;const dry=new Float32Array(n);for(let i=0;i<n;i++){const t=i/sr,w=Math.random()*2-1;lp+=(w-lp)*.06;lp2+=(lp-lp2)*.1;hp=w-pw;pw=w;ph+=2*Math.PI*(52-30*Math.min(t,.3))/sr;
+  const crack=hp*Math.exp(-t/.006)*.9,body=lp2*6*Math.exp(-t/.13)*Math.min(1,t/.003),boom=Math.sin(ph)*Math.exp(-t/.16)*1.1,ring=Math.sin(2*Math.PI*870*t)*Math.exp(-t/.07)*.12;
+  dry[i]=Math.tanh(1.6*(crack+body+boom+ring))}
+ const e1=Math.floor(sr*.15),e2=Math.floor(sr*.31);for(let i=0;i<n;i++){let v=dry[i];if(i>=e1)v+=dry[i-e1]*.32;if(i>=e2)v+=dry[i-e2]*.13;d[i]=v}}
+const BUF={};let G=null;window.__gunBUF=BUF;
+function ensure(){try{if(typeof ac==='undefined'||!ac)return;if(!G){G=ac.createGain();G.gain.value=.8;G.connect(ac.destination)}if(!BUF.jetgun)BUF.jetgun=mk(.16,jet);if(!BUF.navgun)BUF.navgun=mk(.62,nav)}catch(e){}}
+function pl(k,vol,rate){if(typeof mute!=='undefined'&&mute)return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BUF[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(G);s.start()}catch(e){}}
+const _au=audio;audio=function(){const r=_au.apply(this,arguments);ensure();return r};
+let last=0;const _sh=sfx.shoot;sfx.shoot=function(){if(S==='play'&&(LV===4||LV===5)){ensure();const k=LV===4?'jetgun':'navgun';if(BUF[k]&&G){const n=performance.now();if(n-last<(LV===4?50:90))return;last=n;
+  pl(k,LV===4?.8:.85,LV===4?.94+Math.random()*.12:.9+Math.random()*.12);return}}return _sh.apply(this,arguments)};
+})();
+</script>
 </body></html>
